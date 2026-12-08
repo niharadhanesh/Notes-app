@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="d-flex gap-2 mb-3">
+  <input name="q" value="{{ q }}" class="form-control" placeholder="Search notes">
+  <button class="btn btn-dark">Search</button>
+</form>
+<div class="row g-3">
+  {% for note in notes %}
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <h5>{% if note.pinned %}📌 {% endif %}{{ note.title }}</h5>
+    <p>{{ note.body|linebreaksbr }}</p>
+    {% if note.drawing %}<img src="{{ note.drawing }}" class="img-fluid border mb-2" alt="Drawing">{% endif %}
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'edit' note.pk %}">Edit</a>
+      <form method="post" action="{% url 'pin' note.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if note.pinned %}Unpin{% else %}Pin{% endif %}</button></form>
+      <form method="post" action="{% url 'delete' note.pk %}" onsubmit="return confirm('Delete this note?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </div>
+  </div></div></div>
+  {% empty %}
+  <p>No notes found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

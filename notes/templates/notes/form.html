@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="mx-auto" style="max-width:600px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="d-flex gap-2 mb-2">
+    <input type="color" id="color" value="#000000" class="form-control form-control-color">
+    <input type="range" id="size" min="1" max="20" value="3">
+    <button type="button" id="clear" class="btn btn-sm btn-outline-secondary">Clear drawing</button>
+  </div>
+  <canvas id="pad" width="600" height="350" class="border bg-white w-100" style="touch-action:none"></canvas>
+  <button class="btn btn-dark mt-2">Save</button>
+</form>
+<script>
+  const pad = document.getElementById("pad");
+  const ctx = pad.getContext("2d");
+  const field = document.getElementById("id_drawing");
+  let drawing = false;
+
+  if (field.value) {
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0);
+    img.src = field.value;
+  }
+
+  const point = (e) => [e.offsetX * pad.width / pad.clientWidth, e.offsetY * pad.height / pad.clientHeight];
+
+  pad.onpointerdown = (e) => {
+    drawing = true;
+    pad.setPointerCapture(e.pointerId);
+    ctx.beginPath();
+    ctx.moveTo(...point(e));
+  };
+  pad.onpointermove = (e) => {
+    if (!drawing) return;
+    ctx.strokeStyle = document.getElementById("color").value;
+    ctx.lineWidth = document.getElementById("size").value;
+    ctx.lineCap = "round";
+    ctx.lineTo(...point(e));
+    ctx.stroke();
+  };
+  pad.onpointerup = pad.onpointercancel = () => {
+    if (!drawing) return;
+    drawing = false;
+    field.value = pad.toDataURL("image/png");
+  };
+  document.getElementById("clear").onclick = () => {
+    ctx.clearRect(0, 0, pad.width, pad.height);
+    field.value = "";
+  };
+</script>
+{% endblock %}
